@@ -1,0 +1,294 @@
+﻿import React, { useState, useEffect } from "react";
+import axios from "axios";
+import "./CategoryManager.css";
+
+const API_URL = "http://localhost:7052";
+
+export default function CategoryManager() {
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({
+    categoryId: 0,
+    name: "",
+    description: "",
+  });
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [token, setToken] = useState("");
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("token");
+    setToken(savedToken || "");
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.get(`${API_URL}/api/danhmuc`);
+      setCategories(response.data);
+    } catch (err) {
+      console.error("Lỗi lấy danh mục:", err);
+      setError("❌ Lỗi lấy danh sách danh mục!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddClick = () => {
+    setFormData({ categoryId: 0, name: "", description: "" });
+    setEditingId(null);
+    setShowAddForm(true);
+    setError("");
+    setSuccess("");
+  };
+
+  const handleEditClick = (category) => {
+    setFormData({
+      categoryId: category.categoryId,
+      name: category.name,
+      description: category.description || "",
+    });
+    setEditingId(category.categoryId);
+    setShowAddForm(true);
+    setError("");
+    setSuccess("");
+  };
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!formData.name.trim()) {
+      setError("⚠️ Vui lòng nhập tên danh mục!");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const payload = {
+        categoryId: editingId || 0,
+        name: formData.name,
+        description: formData.description,
+      };
+
+      if (editingId) {
+        // Sửa danh mục
+        await axios.put(`${API_URL}/api/danhmuc`, payload, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        });
+        setSuccess("✅ Cập nhật danh mục thành công!");
+      } else {
+        // Thêm danh mục
+        await axios.post(`${API_URL}/api/danhmuc`, payload, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        });
+        setSuccess("✅ Thêm danh mục thành công!");
+      }
+
+      setFormData({ categoryId: 0, name: "", description: "" });
+      setEditingId(null);
+      setShowAddForm(false);
+      fetchCategories();
+    } catch (err) {
+      console.error("Lỗi:", err);
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Có lỗi xảy ra!";
+      setError(`❌ ${JSON.stringify(errorMsg)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (categoryId) => {
+    if (
+      !window.confirm(
+        "⚠️ Bạn có chắc muốn xóa danh mục này? Danh mục không được chứa bài viết."
+      )
+    ) {
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      await axios.delete(`${API_URL}/api/danhmuc/${categoryId}`, {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+      setSuccess("✅ Xóa danh mục thành công!");
+      fetchCategories();
+    } catch (err) {
+      console.error("Lỗi xóa:", err);
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Lỗi xóa danh mục!";
+      setError(`❌ ${JSON.stringify(errorMsg)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancel = () => {
+    setShowAddForm(false);
+    setEditingId(null);
+    setFormData({ categoryId: 0, name: "", description: "" });
+    setError("");
+  };
+
+  if (loading && !showAddForm) {
+    return <div className="loading">⏳ Đang tải danh mục...</div>;
+  }
+
+  return (
+    <div className="category-manager-container">
+      <div className="category-header">
+        <h2>📂 Quản Lý Danh Mục</h2>
+        <button
+          className="btn-add-category"
+          onClick={handleAddClick}
+          disabled={loading}
+        >
+          ➕ Thêm Danh Mục Mới
+        </button>
+      </div>
+
+      {error && <div className="alert alert-error">{error}</div>}
+      {success && <div className="alert alert-success">{success}</div>}
+
+      {showAddForm && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3>{editingId ? "✏️ Sửa Danh Mục" : "➕ Thêm Danh Mục Mới"}</h3>
+              <button className="close-btn" onClick={handleCancel}>
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="category-form">
+              <div className="form-group">
+                <label htmlFor="name">Tên Danh Mục *</label>
+                <input
+                  id="name"
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleFormChange}
+                  placeholder="Nhập tên danh mục..."
+                  disabled={loading}
+                  maxLength="100"
+                />
+                <span className="char-count">{formData.name.length}/100</span>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="description">Mô Tả (Tùy Chọn)</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleFormChange}
+                  placeholder="Nhập mô tả danh mục..."
+                  disabled={loading}
+                  rows="4"
+                  maxLength="255"
+                />
+                <span className="char-count">
+                  {formData.description.length}/255
+                </span>
+              </div>
+
+              <div className="form-actions">
+                <button type="submit" className="btn-save" disabled={loading}>
+                  {loading ? "⏳ Đang xử lý..." : "💾 Lưu"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={handleCancel}
+                  disabled={loading}
+                >
+                  ✕ Hủy
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <div className="categories-list">
+        {categories.length === 0 ? (
+          <div className="no-categories">
+            📭 Chưa có danh mục nào. Hãy thêm danh mục mới!
+          </div>
+        ) : (
+          <div className="categories-grid">
+            {categories.map((category) => (
+              <div key={category.categoryId} className="category-card">
+                <div className="category-card-header">
+                  <h3>{category.name}</h3>
+                  <span className="category-id">#{category.categoryId}</span>
+                </div>
+
+                <p className="category-description">
+                  {category.description || "Không có mô tả"}
+                </p>
+
+                <div className="category-actions">
+                  <button
+                    className="btn-edit"
+                    onClick={() => handleEditClick(category)}
+                    disabled={loading}
+                    title="Sửa danh mục"
+                  >
+                    ✏️ Sửa
+                  </button>
+                  <button
+                    className="btn-delete"
+                    onClick={() => handleDelete(category.categoryId)}
+                    disabled={loading}
+                    title="Xóa danh mục"
+                  >
+                    🗑️ Xóa
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="category-stats">
+        <div className="stat">
+          <span className="stat-label">Tổng Danh Mục:</span>
+          <span className="stat-value">{categories.length}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

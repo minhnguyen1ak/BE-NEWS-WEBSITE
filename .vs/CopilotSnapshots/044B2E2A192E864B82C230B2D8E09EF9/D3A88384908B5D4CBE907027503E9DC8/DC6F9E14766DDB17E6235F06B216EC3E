@@ -1,0 +1,140 @@
+﻿using API_TinTuc.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
+namespace API_TinTuc.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class TaiKhoanController : Controller
+    {
+        private readonly tintucContext _db;
+        private readonly IConfiguration _config;
+
+        public TaiKhoanController(tintucContext context, IConfiguration config)
+        {
+            _db = context;
+            _config = config;
+        }
+
+        [HttpPost("DangKy")]
+        public IActionResult DangKy([FromBody] User request)
+        {
+            try
+            {
+                if (_db.Users.Any(u => u.Username == request.Username))
+                {
+                    return BadRequest("Tên đăng nhập đã tồn tại.");
+                }
+
+                var newUser = new User
+                {
+                    Username = request.Username,
+                    Password = request.Password, 
+                    FullName = request.FullName,
+                    Email = request.Email,
+                    Role = "Reader"
+                };
+
+                _db.Users.Add(newUser);
+                _db.SaveChanges();
+
+                return Ok(new { Message = "Đăng ký thành công!", UserId = newUser.UserId, Role = "Reader" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("DangNhap")]
+        public IActionResult DangNhap([FromBody] CLogin request)
+        {
+            try
+            {
+                var user = _db.Users.FirstOrDefault(u => u.Username == request.Username && u.Password == request.Password);
+
+                if (user == null)
+                {
+                    return BadRequest("Sai tài khoản hoặc mật khẩu.");
+                }
+
+                // Tạo JWT Token
+                var secretKey = "Chuoi_Bi_Mat_Nay_Can_Phai_Dai_Va_Kho_Doan_Nhat_Co_The_ABCXYZ_123456";
+                var secretKeyBytes = Encoding.UTF8.GetBytes(secretKey);
+                var tokenHandler = new JwtSecurityTokenHandler();
+
+                var tokenDescriptor = new SecurityTokenDescriptor
+                {
+                    Subject = new ClaimsIdentity(new[]
+                    {
+                        new Claim("Id", user.UserId.ToString()),
+                        new Claim(ClaimTypes.Name, user.Username),
+                        new Claim(ClaimTypes.Role, user.Role),
+                        new Claim("FullName", user.FullName ?? "")
+                    }),
+                    Expires = DateTime.UtcNow.AddHours(24),
+                    SigningCredentials = new SigningCredentials(
+                        new SymmetricSecurityKey(secretKeyBytes),
+                        SecurityAlgorithms.HmacSha256Signature)
+                };
+
+                var token = tokenHandler.CreateToken(tokenDescriptor);
+                var tokenString = tokenHandler.WriteToken(token);
+
+                return Ok(new
+                {
+                    Message = "Đăng nhập thành công",
+                    UserId = user.UserId,
+                    FullName = user.FullName,
+                    Role = user.Role,
+                    Token = tokenString
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("TaoTacGia")]
+        public IActionResult TaoTacGia([FromBody] CUser thongTinTacGiaMoi, [FromQuery] int managerId)
+        {
+            try
+            {
+                var nguoiQuanLy = _db.Users.FirstOrDefault(u => u.UserId == managerId);
+
+                if (nguoiQuanLy == null || nguoiQuanLy.Role != "Manager")
+                {
+                    return Unauthorized("không phải là Quản lý, không có quyền tạo tác giả.");
+                }
+
+                if (_db.Users.Any(u => u.Username == thongTinTacGiaMoi.Username))
+                {
+                    return BadRequest("Tên tài khoản tác giả đã tồn tại.");
+                }
+
+                var newAuthor = new User
+                {
+                    Username = thongTinTacGiaMoi.Username,
+                    Password = thongTinTacGiaMoi.Password, 
+                    FullName = thongTinTacGiaMoi.FullName,
+                    Email = thongTinTacGiaMoi.Email,
+                    Role = "Author"
+                };
+
+                _db.Users.Add(newAuthor);
+                _db.SaveChanges();
+
+                return Ok(new { Message = "Tạo Tác giả thành công.", UserId = newAuthor.UserId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+    }
+}

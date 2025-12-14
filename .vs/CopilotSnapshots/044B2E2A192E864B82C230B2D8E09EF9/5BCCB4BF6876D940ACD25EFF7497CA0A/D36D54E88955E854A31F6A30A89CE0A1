@@ -1,0 +1,261 @@
+﻿using API_TinTuc.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
+namespace API_TinTuc.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class TaiKhoanController : Controller
+    {
+        private readonly tintucContext _db;
+        private readonly IConfiguration _config;
+
+        public TaiKhoanController(tintucContext context, IConfiguration config)
+        {
+            _db = context;
+            _config = config;
+        }
+
+        [HttpPost("DangKy")]
+        public IActionResult DangKy([FromBody] User request)
+        {
+            try
+            {
+                if (_db.Users.Any(u => u.Username == request.Username))
+                {
+                    return BadRequest("Tên đăng nhập đã tồn tại.");
+                }
+
+                // Chỉ cho phép đăng ký với role "Reader" hoặc "Author"
+                // Admin phải được tạo bởi Admin khác
+                var allowedRoles = new[] { "Reader", "Author" };
+                var role = allowedRoles.Contains(request.Role) ? request.Role : "Reader";
+
+                var newUser = new User
+                {
+                    Username = request.Username,
+                    Password = request.Password, 
+                    FullName = request.FullName,
+                    Email = request.Email,
+                    Role = role
+                };
+
+                _db.Users.Add(newUser);
+                _db.SaveChanges();
+
+                return Ok(new 
+                { 
+                    Message = $"Đăng ký thành công với vai trò {role}!", 
+                    UserId = newUser.UserId, 
+                    Role = role 
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("DangNhap")]
+        public IActionResult DangNhap([FromBody] CLogin request)
+        {
+            try
+            {
+                var user = _db.Users.FirstOrDefault(u => u.Username == request.Username && u.Password == request.Password);
+
+                if (user == null)
+                {
+                    return BadRequest("Sai tài khoản hoặc mật khẩu.");
+                }
+
+                // Tạo JWT Token
+                var secretKey = "Chuoi_Bi_Mat_Nay_Can_Phai_Dai_Va_Kho_Doan_Nhat_Co_The_ABCXYZ_123456";
+                var secretKeyBytes = Encoding.UTF8.GetBytes(secretKey);
+                var tokenHandler = new JwtSecurityTokenHandler();
+
+                var tokenDescriptor = new SecurityTokenDescriptor
+                {
+                    Subject = new ClaimsIdentity(new[]
+                    {
+                        new Claim("Id", user.UserId.ToString()),
+                        new Claim(ClaimTypes.Name, user.Username),
+                        new Claim(ClaimTypes.Role, user.Role),
+                        new Claim("FullName", user.FullName ?? "")
+                    }),
+                    Expires = DateTime.UtcNow.AddHours(24),
+                    SigningCredentials = new SigningCredentials(
+                        new SymmetricSecurityKey(secretKeyBytes),
+                        SecurityAlgorithms.HmacSha256Signature)
+                };
+
+                var token = tokenHandler.CreateToken(tokenDescriptor);
+                var tokenString = tokenHandler.WriteToken(token);
+
+                return Ok(new
+                {
+                    Message = "Đăng nhập thành công",
+                    UserId = user.UserId,
+                    FullName = user.FullName,
+                    Role = user.Role,
+                    Token = tokenString
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("TaoTacGia")]
+        public IActionResult TaoTacGia([FromBody] CUser thongTinTacGiaMoi, [FromQuery] int managerId)
+        {
+            try
+            {
+                var nguoiQuanLy = _db.Users.FirstOrDefault(u => u.UserId == managerId);
+
+                if (nguoiQuanLy == null || nguoiQuanLy.Role != "Manager")
+                {
+                    return Unauthorized("không phải là Quản lý, không có quyền tạo tác giả.");
+                }
+
+                if (_db.Users.Any(u => u.Username == thongTinTacGiaMoi.Username))
+                {
+                    return BadRequest("Tên tài khoản tác giả đã tồn tại.");
+                }
+
+                var newAuthor = new User
+                {
+                    Username = thongTinTacGiaMoi.Username,
+                    Password = thongTinTacGiaMoi.Password, 
+                    FullName = thongTinTacGiaMoi.FullName,
+                    Email = thongTinTacGiaMoi.Email,
+                    Role = "Author"
+                };
+
+                _db.Users.Add(newAuthor);
+                _db.SaveChanges();
+
+                return Ok(new { Message = "Tạo Tác giả thành công.", UserId = newAuthor.UserId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        // ==================== QUẢN LÝ TÀI KHOẢN ====================
+
+        [HttpGet("users")]
+        [Authorize]
+        public IActionResult GetAllUsers()
+        {
+            try
+            {
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                // Chỉ Manager (Admin) có thể xem danh sách user
+                if (roleClaim == null || roleClaim.Value != "Manager")
+                {
+                    return Unauthorized("❌ Bạn không có quyền xem danh sách tài khoản!");
+                }
+
+                var users = _db.Users.Select(u => new
+                {
+                    u.UserId,
+                    u.Username,
+                    u.FullName,
+                    u.Email,
+                    u.Role
+                }).ToList();
+
+                return Ok(users);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPut("users/{id}/role")]
+        [Authorize]
+        public IActionResult ChangeUserRole(int id, [FromBody] string newRole)
+        {
+            try
+            {
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                // Chỉ Manager (Admin) có thể thay đổi role
+                if (roleClaim == null || roleClaim.Value != "Manager")
+                {
+                    return Unauthorized("❌ Bạn không có quyền thay đổi role của tài khoản khác!");
+                }
+
+                var user = _db.Users.Find(id);
+                if (user == null)
+                    return BadRequest("Tài khoản không tồn tại.");
+
+                // Không cho phép thay đổi role của Admin
+                if (user.Role == "Manager")
+                {
+                    return BadRequest("❌ Không thể thay đổi role của Quản Trị Viên!");
+                }
+
+                // Chỉ cho phép thay đổi sang Reader, Author
+                var allowedRoles = new[] { "Reader", "Author", "Manager" };
+                if (!allowedRoles.Contains(newRole))
+                {
+                    return BadRequest("❌ Role không hợp lệ! Chỉ có Reader, Author, Manager.");
+                }
+
+                user.Role = newRole;
+                _db.SaveChanges();
+
+                return Ok(new { Message = $"✅ Thay đổi role thành công! User {user.Username} bây giờ là {newRole}" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpDelete("users/{id}")]
+        [Authorize]
+        public IActionResult DeleteUser(int id)
+        {
+            try
+            {
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                // Chỉ Manager (Admin) có thể xóa user
+                if (roleClaim == null || roleClaim.Value != "Manager")
+                {
+                    return Unauthorized("❌ Bạn không có quyền xóa tài khoản!");
+                }
+
+                var user = _db.Users.Find(id);
+                if (user == null)
+                    return BadRequest("Tài khoản không tồn tại.");
+
+                // Không cho phép xóa Admin
+                if (user.Role == "Manager")
+                {
+                    return BadRequest("❌ Không thể xóa tài khoản Quản Trị Viên!");
+                }
+
+                _db.Users.Remove(user);
+                _db.SaveChanges();
+
+                return Ok(new { Message = "✅ Xóa tài khoản thành công!" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+    }
+}

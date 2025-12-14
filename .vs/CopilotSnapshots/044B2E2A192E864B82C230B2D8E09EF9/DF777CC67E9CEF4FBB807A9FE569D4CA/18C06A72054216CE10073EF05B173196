@@ -1,0 +1,292 @@
+﻿import React, { useState, useEffect } from "react";
+import axios from "axios";
+import "./AddArticle.css";
+
+const API_URL = "http://localhost:7052";
+
+export default function AddArticle({ onSuccess }) {
+  const [form, setForm] = useState({
+    title: "",
+    summary: "",
+    content: "",
+    categoryId: 1,
+    sourceId: null,
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [token, setToken] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("token");
+    setToken(savedToken || "");
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/api/danhmuc`);
+      setCategories(response.data);
+      if (response.data.length > 0) {
+        setForm((prev) => ({ ...prev, categoryId: response.data[0].categoryId }));
+      }
+    } catch (err) {
+      console.error("L?i l?y danh m?c:", err);
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm({
+      ...form,
+      [name]:
+        name === "categoryId" || name === "sourceId"
+          ? value
+            ? parseInt(value)
+            : null
+          : value,
+    });
+    setError("");
+    setSuccess("");
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!token) {
+      setError("? Vui lòng ??ng nh?p tr??c!");
+      return;
+    }
+
+    if (!form.title || !form.summary || !form.content) {
+      setError("?? Vui lòng nh?p ??y ?? thông tin (tiêu ??, tóm t?t, n?i dung)");
+      return;
+    }
+
+    if (!form.categoryId) {
+      setError("?? Vui lòng ch?n danh m?c");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const payload = {
+        title: form.title,
+        summary: form.summary,
+        content: form.content,
+        categoryId: form.categoryId,
+        sourceId: form.sourceId,
+      };
+
+      console.log("?? G?i request thêm bài vi?t:", payload);
+
+      const response = await axios.post(`${API_URL}/api/baiviet/them`, payload, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log("? Response:", response.data);
+
+      setSuccess("? Thêm bài vi?t thành công! Bài vi?t ?ang ch? duy?t.");
+
+      // Reset form
+      setForm({
+        title: "",
+        summary: "",
+        content: "",
+        categoryId: categories.length > 0 ? categories[0].categoryId : 1,
+        sourceId: null,
+      });
+
+      // G?i callback n?u có
+      if (onSuccess) {
+        onSuccess(response.data);
+      }
+    } catch (err) {
+      console.error("? L?i chi ti?t:", err);
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Thêm bài vi?t th?t b?i!";
+      setError(`? L?i: ${JSON.stringify(errorMsg)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="add-article-container">
+      <div className="add-article-card">
+        <div className="add-article-header">
+          <h2>?? Thêm Bài Vi?t M?i</h2>
+          <p className="subtitle">Chia s? tin t?c c?a b?n</p>
+        </div>
+
+        {error && <div className="alert alert-error">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
+
+        <form onSubmit={handleSubmit} className="add-article-form">
+          <div className="form-group">
+            <label htmlFor="title">Tiêu ?? bài vi?t *</label>
+            <input
+              id="title"
+              type="text"
+              name="title"
+              value={form.title}
+              onChange={handleChange}
+              placeholder="Nh?p tiêu ?? bài vi?t..."
+              disabled={loading}
+              maxLength="255"
+            />
+            <span className="char-count">
+              {form.title.length}/255
+            </span>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="categoryId">Danh m?c *</label>
+            <select
+              id="categoryId"
+              name="categoryId"
+              value={form.categoryId}
+              onChange={handleChange}
+              disabled={loading || categories.length === 0}
+            >
+              <option value="">-- Ch?n danh m?c --</option>
+              {categories.map((cat) => (
+                <option key={cat.categoryId} value={cat.categoryId}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="summary">Tóm t?t *</label>
+            <textarea
+              id="summary"
+              name="summary"
+              value={form.summary}
+              onChange={handleChange}
+              placeholder="Nh?p tóm t?t bài vi?t (s? hi?n th? trong danh sách)..."
+              rows="3"
+              disabled={loading}
+              maxLength="500"
+            />
+            <span className="char-count">
+              {form.summary.length}/500
+            </span>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="content">N?i dung *</label>
+            <textarea
+              id="content"
+              name="content"
+              value={form.content}
+              onChange={handleChange}
+              placeholder="Nh?p n?i dung chi ti?t bài vi?t..."
+              rows="10"
+              disabled={loading}
+            />
+            <span className="char-count">
+              {form.content.length} ký t?
+            </span>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="sourceId">Ngu?n (ID) - Tùy ch?n</label>
+              <input
+                id="sourceId"
+                type="number"
+                name="sourceId"
+                value={form.sourceId || ""}
+                onChange={handleChange}
+                placeholder="ID ngu?n"
+                disabled={loading}
+                min="1"
+              />
+            </div>
+          </div>
+
+          <div className="form-info">
+            <p>
+              ?? <strong>L?u ý:</strong> Bài vi?t c?a b?n s? ???c g?i cho qu?n lý duy?t
+              tr??c khi công khai.
+            </p>
+          </div>
+
+          <div className="form-actions">
+            <button
+              type="submit"
+              className="btn-submit"
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <span className="spinner"></span> ?ang x? lý...
+                </>
+              ) : (
+                <>? ??ng Bài Vi?t</>
+              )}
+            </button>
+            <button
+              type="reset"
+              className="btn-reset"
+              disabled={loading}
+              onClick={() => {
+                setForm({
+                  title: "",
+                  summary: "",
+                  content: "",
+                  categoryId: categories.length > 0 ? categories[0].categoryId : 1,
+                  sourceId: null,
+                });
+                setError("");
+                setSuccess("");
+              }}
+            >
+              ?? Xóa
+            </button>
+          </div>
+        </form>
+
+        <div className="form-stats">
+          <div className="stat">
+            <span className="stat-label">Tiêu ??:</span>
+            <span className="stat-value">
+              {form.title ? "? ?ã nh?p" : "?? Ch?a nh?p"}
+            </span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Tóm t?t:</span>
+            <span className="stat-value">
+              {form.summary ? "? ?ã nh?p" : "?? Ch?a nh?p"}
+            </span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">N?i dung:</span>
+            <span className="stat-value">
+              {form.content ? "? ?ã nh?p" : "?? Ch?a nh?p"}
+            </span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Danh m?c:</span>
+            <span className="stat-value">
+              {form.categoryId ? "? ?ã ch?n" : "?? Ch?a ch?n"}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

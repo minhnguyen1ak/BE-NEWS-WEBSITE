@@ -1,0 +1,58 @@
+﻿.access-denied {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 40px 20px;
+  text-align: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 8px;
+  margin: 20px;
+}
+
+.access-denied h2 {
+  margin: 0 0 15px 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.access-denied p {
+  margin: 10px 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 500px;
+}
+
+.role-info {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px 20px;
+  border-radius: 6px;
+  margin: 20px 0 !important;
+  font-size: 0.95rem;
+}
+
+.role-info strong {
+  color: #ffeb3b;
+  font-weight: 700;
+}
+
+.btn-login,
+.btn-home {
+  display: inline-block;
+  padding: 12px 30px;
+  margin-top: 20px;
+  background: white;
+  color: #667eea;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-login:hover,
+.btn-home:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}

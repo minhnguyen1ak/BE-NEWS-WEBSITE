@@ -1,0 +1,353 @@
+﻿import React, { useState, useEffect } from "react";
+import axios from "axios";
+import RoleGuard from "./RoleGuard";
+import "./AddArticle.css";
+
+const API_URL = "http://localhost:7052";
+
+function AddArticleContent({ onSuccess }) {
+  const [form, setForm] = useState({
+    title: "",
+    summary: "",
+    content: "",
+    categoryId: 1,
+    sourceId: null,
+    images: [],
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [token, setToken] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("token");
+    setToken(savedToken || "");
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/api/danhmuc`);
+      setCategories(response.data);
+      if (response.data.length > 0) {
+        setForm((prev) => ({ ...prev, categoryId: response.data[0].categoryId }));
+      }
+    } catch (err) {
+      console.error("Lỗi lấy danh mục:", err);
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm({
+      ...form,
+      [name]:
+        name === "categoryId" || name === "sourceId"
+          ? value
+            ? parseInt(value)
+            : null
+          : value,
+    });
+    setError("");
+    setSuccess("");
+  };
+
+  const handleImageChange = (e) => {
+    setForm({ ...form, images: Array.from(e.target.files) });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!token) {
+      setError("❌ Vui lòng đăng nhập trước!");
+      return;
+    }
+
+    if (!form.title || !form.summary || !form.content) {
+      setError("⚠️ Vui lòng nhập đầy đủ thông tin (tiêu đề, tóm tắt, nội dung)");
+      return;
+    }
+
+    if (!form.categoryId) {
+      setError("⚠️ Vui lòng chọn danh mục");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const payload = {
+        title: form.title,
+        summary: form.summary,
+        content: form.content,
+        categoryId: form.categoryId,
+        sourceId: form.sourceId,
+      };
+
+      console.log("📤 Gửi bài viết:", payload);
+
+      const response = await axios.post(`${API_URL}/api/baiviet/them`, payload, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log("✅ Response:", response.data);
+
+      const articleId = response.data.articleId;
+      if (!articleId) {
+        alert("⚠️ Không nhận được ArticleId từ server!");
+        setLoading(false);
+        return;
+      }
+
+      setSuccess("✅ Bài viết đã được gửi! Chờ quản trị viên duyệt để hiển thị.");
+
+      // Thêm hình ảnh nếu có
+      if (form.images.length > 0) {
+        for (let i = 0; i < form.images.length; i++) {
+          const imageFile = form.images[i];
+          const reader = new FileReader();
+
+          reader.onload = async (e) => {
+            try {
+              const base64Image = e.target.result;
+
+              await axios.post(
+                `${API_URL}/api/articleimage/add`,
+                {
+                  articleId: articleId,
+                  imageUrl: base64Image,
+                  imageName: imageFile.name,
+                  displayOrder: i + 1,
+                },
+                {
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                  },
+                }
+              );
+            } catch (err) {
+              console.error("Lỗi thêm hình ảnh:", err);
+            }
+          };
+
+          reader.readAsDataURL(imageFile);
+        }
+      }
+
+      // Reset form
+      setForm({
+        title: "",
+        summary: "",
+        content: "",
+        categoryId: categories.length > 0 ? categories[0].categoryId : 1,
+        sourceId: null,
+        images: [],
+      });
+
+      if (onSuccess) {
+        setTimeout(() => onSuccess(response.data), 1000);
+      }
+    } catch (err) {
+      console.error("❌ Lỗi chi tiết:", err);
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Thêm bài viết thất bại!";
+      setError(`❌ ${JSON.stringify(errorMsg)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="add-article-container">
+      <div className="add-article-card">
+        <div className="add-article-header">
+          <h2>📝 Thêm Bài Viết Mới</h2>
+          <p className="subtitle">Chia sẻ bài viết của bạn (chờ duyệt từ quản trị viên)</p>
+        </div>
+
+        {error && <div className="alert alert-error">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
+
+        <form onSubmit={handleSubmit} className="add-article-form">
+          <div className="form-group">
+            <label htmlFor="title">Tiêu đề bài viết *</label>
+            <input
+              id="title"
+              type="text"
+              name="title"
+              value={form.title}
+              onChange={handleChange}
+              placeholder="Nhập tiêu đề bài viết..."
+              disabled={loading}
+              maxLength="255"
+            />
+            <span className="char-count">{form.title.length}/255</span>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="categoryId">Danh mục *</label>
+            <select
+              id="categoryId"
+              name="categoryId"
+              value={form.categoryId}
+              onChange={handleChange}
+              disabled={loading || categories.length === 0}
+            >
+              <option value="">-- Chọn danh mục --</option>
+              {categories.map((cat) => (
+                <option key={cat.categoryId} value={cat.categoryId}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="summary">Tóm tắt *</label>
+            <textarea
+              id="summary"
+              name="summary"
+              value={form.summary}
+              onChange={handleChange}
+              placeholder="Nhập tóm tắt bài viết..."
+              rows="3"
+              disabled={loading}
+              maxLength="500"
+            />
+            <span className="char-count">{form.summary.length}/500</span>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="content">Nội dung *</label>
+            <textarea
+              id="content"
+              name="content"
+              value={form.content}
+              onChange={handleChange}
+              placeholder="Nhập nội dung chi tiết bài viết..."
+              rows="10"
+              disabled={loading}
+            />
+            <span className="char-count">{form.content.length} ký tự</span>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="sourceId">Nguồn (ID) - Tùy chọn</label>
+              <input
+                id="sourceId"
+                type="number"
+                name="sourceId"
+                value={form.sourceId || ""}
+                onChange={handleChange}
+                placeholder="ID nguồn"
+                disabled={loading}
+                min="1"
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="images">Hình ảnh bài viết</label>
+            <input
+              id="images"
+              type="file"
+              multiple
+              accept="image/*"
+              onChange={handleImageChange}
+              disabled={loading}
+            />
+            {form.images.length > 0 && (
+              <p className="file-info">✅ {form.images.length} hình ảnh được chọn</p>
+            )}
+          </div>
+
+          <div className="form-info">
+            <p>
+              💡 <strong>Lưu ý:</strong> Bài viết của bạn sẽ được gửi cho quản trị viên duyệt.
+              Chỉ những bài viết được duyệt mới hiển thị trên trang chủ.
+            </p>
+          </div>
+
+          <div className="form-actions">
+            <button type="submit" className="btn-submit" disabled={loading}>
+              {loading ? (
+                <>
+                  <span className="spinner"></span> Đang xử lý...
+                </>
+              ) : (
+                <>➕ Đăng Bài Viết</>
+              )}
+            </button>
+            <button
+              type="reset"
+              className="btn-reset"
+              disabled={loading}
+              onClick={() => {
+                setForm({
+                  title: "",
+                  summary: "",
+                  content: "",
+                  categoryId: categories.length > 0 ? categories[0].categoryId : 1,
+                  sourceId: null,
+                  images: [],
+                });
+                setError("");
+                setSuccess("");
+              }}
+            >
+              🔄 Xóa
+            </button>
+          </div>
+        </form>
+
+        <div className="form-stats">
+          <div className="stat">
+            <span className="stat-label">Tiêu đề:</span>
+            <span className="stat-value">
+              {form.title ? "✅ Đã nhập" : "⚠️ Chưa nhập"}
+            </span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Tóm tắt:</span>
+            <span className="stat-value">
+              {form.summary ? "✅ Đã nhập" : "⚠️ Chưa nhập"}
+            </span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Nội dung:</span>
+            <span className="stat-value">
+              {form.content ? "✅ Đã nhập" : "⚠️ Chưa nhập"}
+            </span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Danh mục:</span>
+            <span className="stat-value">
+              {form.categoryId ? "✅ Đã chọn" : "⚠️ Chưa chọn"}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function AddArticle({ onSuccess }) {
+  return (
+    <RoleGuard allowedRoles={["Author", "Manager"]}>
+      <AddArticleContent onSuccess={onSuccess} />
+    </RoleGuard>
+  );
+}

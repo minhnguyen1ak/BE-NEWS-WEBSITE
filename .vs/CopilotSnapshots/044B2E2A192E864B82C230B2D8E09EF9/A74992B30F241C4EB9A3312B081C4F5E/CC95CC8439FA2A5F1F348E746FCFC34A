@@ -1,0 +1,83 @@
+﻿import React, { useState } from "react";
+import CategoryManager from "./CategoryManager";
+import SourceManager from "./SourceManager";
+import CommentManager from "./CommentManager";
+import AddArticle from "./AddArticle";
+import EditArticle from "./EditArticle";
+import ArticleList from "./ArticleList";
+import "./AdminDashboard.css";
+
+export default function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState("articles");
+  const [selectedArticleId, setSelectedArticleId] = useState(null);
+
+  const tabs = [
+    { id: "articles", label: "📰 Bài Viết", icon: "📄" },
+    { id: "add-article", label: "➕ Thêm Bài Viết", icon: "✍️" },
+    { id: "categories", label: "📂 Danh Mục", icon: "🏷️" },
+    { id: "sources", label: "📰 Nguồn Tin", icon: "🔗" },
+  ];
+
+  return (
+    <div className="admin-dashboard">
+      <div className="admin-sidebar">
+        <div className="admin-logo">
+          <h1>📊 Quản Lý Trang Tin</h1>
+        </div>
+
+        <nav className="admin-nav">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              className={`nav-item ${activeTab === tab.id ? "active" : ""}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              <span className="nav-icon">{tab.icon}</span>
+              <span className="nav-label">{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="admin-footer">
+          <p>🔒 Quản Lý Nội Dung</p>
+          <small>v1.0</small>
+        </div>
+      </div>
+
+      <div className="admin-content">
+        <div className="admin-header">
+          <h2>
+            {tabs.find((t) => t.id === activeTab)?.icon}{" "}
+            {tabs.find((t) => t.id === activeTab)?.label}
+          </h2>
+          <div className="admin-user-info">
+            <span className="user-greeting">Xin chào, Quản Trị Viên!</span>
+            <button className="btn-logout" onClick={() => {
+              localStorage.removeItem("token");
+              localStorage.removeItem("userInfo");
+              window.location.href = "/login";
+            }}>
+              🚪 Đăng Xuất
+            </button>
+          </div>
+        </div>
+
+        <div className="admin-main">
+          {activeTab === "articles" && <ArticleList />}
+
+          {activeTab === "add-article" && (
+            <AddArticle
+              onSuccess={() => {
+                setActiveTab("articles");
+              }}
+            />
+          )}
+
+          {activeTab === "categories" && <CategoryManager />}
+
+          {activeTab === "sources" && <SourceManager />}
+        </div>
+      </div>
+    </div>
+  );
+}

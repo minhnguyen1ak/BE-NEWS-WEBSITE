@@ -1,0 +1,124 @@
+﻿import React, { useState, useEffect } from "react";
+import CategoryManager from "./CategoryManager";
+import SourceManager from "./SourceManager";
+import AddArticle from "./AddArticle";
+import ArticleList from "./ArticleList";
+import RoleGuard from "./RoleGuard";
+import "./AdminDashboard.css";
+
+export default function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState("articles");
+  const [userRole, setUserRole] = useState("");
+
+  useEffect(() => {
+    const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+    setUserRole(userInfo.role || "");
+  }, []);
+
+  // Tabs dựa trên role
+  const getTabs = () => {
+    const baseTabs = [
+      { id: "articles", label: "📰 Bài Viết", icon: "📄", roles: ["Author", "Manager"] },
+    ];
+
+    if (userRole === "Manager") {
+      // Admin có tất cả quyền
+      return [
+        { id: "articles", label: "📰 Duyệt Bài", icon: "✅", roles: ["Manager"] },
+        { id: "add-article", label: "➕ Thêm Bài Viết", icon: "✍️", roles: ["Manager"] },
+        { id: "categories", label: "📂 Danh Mục", icon: "🏷️", roles: ["Manager"] },
+        { id: "sources", label: "📰 Nguồn Tin", icon: "🔗", roles: ["Manager"] },
+      ];
+    } else if (userRole === "Author") {
+      // Editor có thể thêm và xem bài của mình
+      return [
+        { id: "articles", label: "📰 Bài Viết Của Tôi", icon: "📄", roles: ["Author"] },
+        { id: "add-article", label: "➕ Thêm Bài Viết", icon: "✍️", roles: ["Author"] },
+      ];
+    }
+
+    return [];
+  };
+
+  const tabs = getTabs();
+  const visibleTabs = tabs.filter((tab) => tab.roles.includes(userRole));
+
+  return (
+    <RoleGuard allowedRoles={["Author", "Manager"]}>
+      <div className="admin-dashboard">
+        <div className="admin-sidebar">
+          <div className="admin-logo">
+            <h1>📊 Quản Lý Nội Dung</h1>
+            <p className="user-role">Role: <strong>{userRole}</strong></p>
+          </div>
+
+          <nav className="admin-nav">
+            {visibleTabs.map((tab) => (
+              <button
+                key={tab.id}
+                className={`nav-item ${activeTab === tab.id ? "active" : ""}`}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                <span className="nav-icon">{tab.icon}</span>
+                <span className="nav-label">{tab.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div className="admin-footer">
+            <p>📋 {userRole === "Manager" ? "Quản Trị Viên" : "Tác Giả"}</p>
+            <small>v1.0</small>
+          </div>
+        </div>
+
+        <div className="admin-content">
+          <div className="admin-header">
+            <h2>
+              {visibleTabs.find((t) => t.id === activeTab)?.icon}{" "}
+              {visibleTabs.find((t) => t.id === activeTab)?.label}
+            </h2>
+            <div className="admin-user-info">
+              <span className="user-greeting">
+                Xin chào, <strong>{userRole}</strong>!
+              </span>
+              <button
+                className="btn-logout"
+                onClick={() => {
+                  localStorage.removeItem("token");
+                  localStorage.removeItem("userInfo");
+                  window.location.href = "/login";
+                }}
+              >
+                🚪 Đăng Xuất
+              </button>
+            </div>
+          </div>
+
+          <div className="admin-main">
+            {/* Articles */}
+            {activeTab === "articles" && <ArticleList />}
+
+            {/* Add Article */}
+            {activeTab === "add-article" && (
+              <AddArticle
+                onSuccess={() => {
+                  setActiveTab("articles");
+                }}
+              />
+            )}
+
+            {/* Categories - Manager only */}
+            {activeTab === "categories" && userRole === "Manager" && (
+              <CategoryManager />
+            )}
+
+            {/* Sources - Manager only */}
+            {activeTab === "sources" && userRole === "Manager" && (
+              <SourceManager />
+            )}
+          </div>
+        </div>
+      </div>
+    </RoleGuard>
+  );
+}

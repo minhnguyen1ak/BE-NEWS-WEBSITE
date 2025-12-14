@@ -1,0 +1,309 @@
+﻿import React, { useState, useEffect } from "react";
+import axios from "axios";
+import "./SourceManager.css";
+
+const API_URL = "http://localhost:7052";
+
+export default function SourceManager() {
+  const [sources, setSources] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({
+    sourceId: 0,
+    name: "",
+    link: "",
+  });
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [token, setToken] = useState("");
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("token");
+    setToken(savedToken || "");
+    fetchSources();
+  }, []);
+
+  const fetchSources = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.get(`${API_URL}/api/nguon`);
+      setSources(response.data);
+    } catch (err) {
+      console.error("Lỗi lấy nguồn tin:", err);
+      setError("❌ Lỗi lấy danh sách nguồn tin!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddClick = () => {
+    setFormData({ sourceId: 0, name: "", link: "" });
+    setEditingId(null);
+    setShowAddForm(true);
+    setError("");
+    setSuccess("");
+  };
+
+  const handleEditClick = (source) => {
+    setFormData({
+      sourceId: source.sourceId,
+      name: source.name,
+      link: source.link || "",
+    });
+    setEditingId(source.sourceId);
+    setShowAddForm(true);
+    setError("");
+    setSuccess("");
+  };
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!formData.name.trim()) {
+      setError("⚠️ Vui lòng nhập tên nguồn tin!");
+      return;
+    }
+
+    if (formData.link && !isValidUrl(formData.link)) {
+      setError("⚠️ Vui lòng nhập URL hợp lệ!");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const payload = {
+        sourceId: editingId || 0,
+        name: formData.name,
+        link: formData.link,
+      };
+
+      if (editingId) {
+        // Sửa nguồn tin
+        await axios.put(`${API_URL}/api/nguon`, payload, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        });
+        setSuccess("✅ Cập nhật nguồn tin thành công!");
+      } else {
+        // Thêm nguồn tin
+        await axios.post(`${API_URL}/api/nguon`, payload, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        });
+        setSuccess("✅ Thêm nguồn tin thành công!");
+      }
+
+      setFormData({ sourceId: 0, name: "", link: "" });
+      setEditingId(null);
+      setShowAddForm(false);
+      fetchSources();
+    } catch (err) {
+      console.error("Lỗi:", err);
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Có lỗi xảy ra!";
+      setError(`❌ ${JSON.stringify(errorMsg)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (sourceId) => {
+    if (!window.confirm("⚠️ Bạn có chắc muốn xóa nguồn tin này?")) {
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      await axios.delete(`${API_URL}/api/nguon/${sourceId}`, {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+      setSuccess("✅ Xóa nguồn tin thành công!");
+      fetchSources();
+    } catch (err) {
+      console.error("Lỗi xóa:", err);
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Lỗi xóa nguồn tin!";
+      setError(`❌ ${JSON.stringify(errorMsg)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancel = () => {
+    setShowAddForm(false);
+    setEditingId(null);
+    setFormData({ sourceId: 0, name: "", link: "" });
+    setError("");
+  };
+
+  const isValidUrl = (string) => {
+    try {
+      new URL(string);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  if (loading && !showAddForm) {
+    return <div className="loading">⏳ Đang tải nguồn tin...</div>;
+  }
+
+  return (
+    <div className="source-manager-container">
+      <div className="source-header">
+        <h2>📰 Quản Lý Nguồn Tin</h2>
+        <button
+          className="btn-add-source"
+          onClick={handleAddClick}
+          disabled={loading}
+        >
+          ➕ Thêm Nguồn Tin Mới
+        </button>
+      </div>
+
+      {error && <div className="alert alert-error">{error}</div>}
+      {success && <div className="alert alert-success">{success}</div>}
+
+      {showAddForm && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3>{editingId ? "✏️ Sửa Nguồn Tin" : "➕ Thêm Nguồn Tin Mới"}</h3>
+              <button className="close-btn" onClick={handleCancel}>
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="source-form">
+              <div className="form-group">
+                <label htmlFor="name">Tên Nguồn Tin *</label>
+                <input
+                  id="name"
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleFormChange}
+                  placeholder="Nhập tên nguồn tin..."
+                  disabled={loading}
+                  maxLength="100"
+                />
+                <span className="char-count">{formData.name.length}/100</span>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="link">Liên Kết (Tùy Chọn)</label>
+                <input
+                  id="link"
+                  type="url"
+                  name="link"
+                  value={formData.link}
+                  onChange={handleFormChange}
+                  placeholder="https://example.com"
+                  disabled={loading}
+                  maxLength="255"
+                />
+                <span className="char-count">{formData.link.length}/255</span>
+              </div>
+
+              <div className="form-actions">
+                <button type="submit" className="btn-save" disabled={loading}>
+                  {loading ? "⏳ Đang xử lý..." : "💾 Lưu"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={handleCancel}
+                  disabled={loading}
+                >
+                  ✕ Hủy
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <div className="sources-list">
+        {sources.length === 0 ? (
+          <div className="no-sources">
+            📭 Chưa có nguồn tin nào. Hãy thêm nguồn tin mới!
+          </div>
+        ) : (
+          <div className="sources-grid">
+            {sources.map((source) => (
+              <div key={source.sourceId} className="source-card">
+                <div className="source-card-header">
+                  <h3>{source.name}</h3>
+                  <span className="source-id">#{source.sourceId}</span>
+                </div>
+
+                {source.link && (
+                  <a
+                    href={source.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="source-link"
+                  >
+                    🔗 {source.link}
+                  </a>
+                )}
+
+                <div className="source-actions">
+                  <button
+                    className="btn-edit"
+                    onClick={() => handleEditClick(source)}
+                    disabled={loading}
+                    title="Sửa nguồn tin"
+                  >
+                    ✏️ Sửa
+                  </button>
+                  <button
+                    className="btn-delete"
+                    onClick={() => handleDelete(source.sourceId)}
+                    disabled={loading}
+                    title="Xóa nguồn tin"
+                  >
+                    🗑️ Xóa
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="source-stats">
+        <div className="stat">
+          <span className="stat-label">Tổng Nguồn Tin:</span>
+          <span className="stat-value">{sources.length}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,115 @@
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models; // Dùng để cấu hình nút Authorize trong Swagger
+using System.Text;
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore; // Thêm sử dụng cho DbContext
+using API_TinTuc.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// =========================================================================
+// 1. CẤU HÌNH DỊCH VỤ (SERVICES)
+// =========================================================================
+
+// Đăng ký DbContext với connection string từ appsettings
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<tintucContext>(options =>
+    options.UseSqlServer(connectionString)
+);
+
+// Thêm Controllers và cấu hình JSON để tránh lỗi vòng lặp dữ liệu (Category -> Article -> Category...)
+builder.Services.AddControllers().AddJsonOptions(x =>
+{
+    x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    x.JsonSerializerOptions.WriteIndented = true;
+});
+
+builder.Services.AddEndpointsApiExplorer();
+
+// Cấu hình Swagger để có nút "Authorize" (Ổ khóa) cho bạn nhập Token
+builder.Services.AddSwaggerGen(c =>
+{
+    // 1. Sửa lỗi trùng tên Class (SchemaId)
+    c.CustomSchemaIds(type => type.ToString());
+
+    // 2. Cấu hình nút nhập Token (Bearer Authentication)
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = @"Nhập token vào theo cú pháp: Bearer {token}
+                        Ví dụ: Bearer eyJhbGciOiJIUzI1NiIsInR...",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                },
+                Scheme = "oauth2",
+                Name = "Bearer",
+                In = ParameterLocation.Header,
+            },
+            new List<string>()
+        }
+    });
+});
+
+// --- CẤU HÌNH JWT (QUAN TRỌNG NHẤT ĐỂ SỬA LỖI 500) ---
+var secretKey = "Chuoi_Bi_Mat_Nay_Can_Phai_Dai_Va_Kho_Doan_Nhat_Co_The_ABCXYZ_123456";
+var secretKeyBytes = Encoding.UTF8.GetBytes(secretKey);
+
+builder.Services.AddAuthentication(options =>
+{
+    // Thiết lập mặc định là JWT
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(opt =>
+{
+    opt.TokenValidationParameters = new TokenValidationParameters
+    {
+        // Tự cấp Token nên không cần check Issuer/Audience
+        ValidateIssuer = false,
+        ValidateAudience = false,
+
+        // Ký vào Token bắt buộc phải đúng
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(secretKeyBytes),
+
+        ClockSkew = TimeSpan.Zero
+    };
+});
+// =========================================================================
+
+var app = builder.Build();
+
+// =========================================================================
+// 2. CẤU HÌNH PIPELINE (MIDDLEWARE)
+// =========================================================================
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+// --- THỨ TỰ BẮT BUỘC: AUTHENTICATION TRƯỚC AUTHORIZATION ---
+app.UseAuthentication(); // 1. Kiểm tra danh tính (Token có đúng không?)
+app.UseAuthorization();  // 2. Kiểm tra quyền hạn (Có được vào không?)
+// -----------------------------------------------------------
+
+app.MapControllers();
+
+app.Run();

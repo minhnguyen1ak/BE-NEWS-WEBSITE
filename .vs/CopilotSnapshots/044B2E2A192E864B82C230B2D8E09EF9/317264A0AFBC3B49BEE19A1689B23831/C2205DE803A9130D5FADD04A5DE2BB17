@@ -1,0 +1,196 @@
+﻿# ?? H??NG D?N QU?N LÝ TÀI KHO?N
+
+## ?? H? Th?ng Phân Quy?n
+
+### 3 Roles Chính:
+
+| Role | Tên Ti?ng Vi?t | Quy?n H?n |
+|------|---|---|
+| **Reader** | ?? User | Xem bài vi?t ???c duy?t, bình lu?n |
+| **Author** | ?? Editor | Thêm/s?a/xóa bài vi?t c?a mình |
+| **Manager** | ?? Admin | Toàn quy?n (duy?t bài, qu?n lý user, danh m?c) |
+
+---
+
+## ?? API Endpoints
+
+### 1. ??ng Ký
+```
+POST /api/taikhoan/DangKy
+Content-Type: application/json
+
+{
+  "username": "john",
+  "password": "123456",
+  "fullName": "John Doe",
+  "email": "john@example.com",
+  "role": "Reader"  // Ho?c "Author"
+}
+
+Response:
+{
+  "message": "??ng ký thành công v?i vai trò Reader!",
+  "userId": 1,
+  "role": "Reader"
+}
+```
+
+### 2. ??ng Nh?p
+```
+POST /api/taikhoan/DangNhap
+Content-Type: application/json
+
+{
+  "username": "john",
+  "password": "123456"
+}
+
+Response:
+{
+  "message": "??ng nh?p thành công",
+  "userId": 1,
+  "fullName": "John Doe",
+  "role": "Reader",
+  "token": "eyJhbGciOiJIUzI1NiIs..."
+}
+```
+
+### 3. L?y Danh Sách User (Admin Only)
+```
+GET /api/taikhoan/users
+Authorization: Bearer {token}
+
+Response:
+[
+  {
+    "userId": 1,
+    "username": "john",
+    "fullName": "John Doe",
+    "email": "john@example.com",
+    "role": "Reader"
+  },
+  {
+    "userId": 2,
+    "username": "jane",
+    "fullName": "Jane Smith",
+    "email": "jane@example.com",
+    "role": "Author"
+  }
+]
+```
+
+### 4. Thay ??i Role (Admin Only)
+```
+PUT /api/taikhoan/users/{userId}/role
+Authorization: Bearer {token}
+Content-Type: application/json
+
+Body: "Author"  // String: "Reader", "Author", "Manager"
+
+Response:
+{
+  "message": "? Thay ??i role thành công! User john bây gi? là Author"
+}
+```
+
+### 5. Xóa Tài Kho?n (Admin Only)
+```
+DELETE /api/taikhoan/users/{userId}
+Authorization: Bearer {token}
+
+Response:
+{
+  "message": "? Xóa tài kho?n thành công!"
+}
+```
+
+---
+
+## ?? Quy Trình S? D?ng
+
+### Workflow C? B?n:
+
+1. **User ??ng ký** ? Role m?c ??nh: **Reader**
+2. **Admin xem danh sách user** ? Tab "Qu?n Lý Tài Kho?n"
+3. **Admin thay ??i role** ? Kích vào "?? Editor" ho?c "?? User"
+4. **User ??ng nh?p l?i** ? Nh?n token m?i v?i role m?i
+5. **Author vi?t bài** ? Bài ch? Admin duy?t
+6. **Admin duy?t bài** ? Bài hi?n th? trên trang ch?
+
+---
+
+## ?? Frontend S? D?ng
+
+### Component AdminUsers:
+```javascript
+import AdminUsers from "./AdminUsers";
+
+// Trong AdminDashboard ho?c Routes
+<Route 
+  path="/admin/users" 
+  element={<AdminUsers />} 
+/>
+```
+
+### Tính N?ng:
+- ? Xem danh sách t?t c? user
+- ? Thay ??i role (User ? Editor)
+- ? Xóa user
+- ? Th?ng kê s? l??ng (Total, Admin, Editor, User)
+- ? B?o v? Admin không b? xóa ho?c thay ??i role
+
+---
+
+## ?? B?o M?t
+
+### Backend Validation:
+- ? JWT Token validation
+- ? Role-based authorization
+- ? Ch? Manager m?i có th? thay ??i role
+- ? Không th? xóa/thay ??i Admin
+- ? Password hashed (recommended)
+
+### Frontend Protection:
+- ? RoleGuard component
+- ? Token l?u vào localStorage
+- ? Authorization header trong requests
+- ? Error handling & validation
+
+---
+
+## ?? Ví D? Th?c T?
+
+### Scenario 1: T?o Editor m?i
+1. User ??ng ký v?i role "Reader"
+2. Admin truy c?p `/admin/users`
+3. Admin click "?? Editor" cho user ?ó
+4. User ??ng nh?p l?i ? Token m?i v?i role "Author"
+5. User vào dashboard ? Th?y tab "Thêm Bài Vi?t"
+
+### Scenario 2: Xóa Editor
+1. Admin truy c?p `/admin/users`
+2. Admin click "??? Xóa" cho editor
+3. Xác nh?n xóa
+4. Editor không th? ??ng nh?p n?a
+
+---
+
+## ?? L?u Ý Quan Tr?ng
+
+1. **Không th? thay ??i Admin**: Admin có lock (??)
+2. **M?t user - m?t role**: M?i user ch? có m?t role
+3. **Password không hash**: Recommendation: Implement password hashing!
+4. **Token expires**: 24 hours (configure trong Program.cs)
+5. **Admin creation**: Ph?i do Admin khác t?o (không th? qua signup)
+
+---
+
+## ?? Cách T?o Admin ??u Tiên
+
+### SQL:
+```sql
+INSERT INTO Users (Username, Password, FullName, Email, Role)
+VALUES ('admin', 'admin123', 'Administrator', 'admin@example.com', 'Manager');
+```
+
+### Ho?c dùng seed data trong Program.cs

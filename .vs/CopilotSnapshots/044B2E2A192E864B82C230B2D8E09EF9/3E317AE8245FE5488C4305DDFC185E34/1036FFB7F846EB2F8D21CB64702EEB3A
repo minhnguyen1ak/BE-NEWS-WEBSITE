@@ -1,0 +1,92 @@
+﻿using API_TinTuc.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Linq; // Cần thư viện này để dùng Where, Select
+
+namespace API_TinTuc.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class BinhLuanController : ControllerBase
+    {
+        private tintucContext db = new tintucContext();
+        [HttpGet("TheoBaiViet/{articleId}")]
+        public IActionResult getBinhLuanTheoBai(int articleId)
+        {
+            try
+            {
+                var ds = db.Comments
+                           .Where(c => c.ArticleId == articleId)
+                           .OrderByDescending(c => c.CreatedDate)
+                           .Select(c => new
+                           {
+                               CommentId = c.CommentId,
+                               Content = c.Content,
+                               NgayTao = c.CreatedDate,
+                               NguoiBinhLuan = c.User.FullName,
+                               UserId = c.UserId
+                           }).ToList();
+
+                return Ok(ds);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("them")]
+        public IActionResult themBinhLuan(CComment x)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(x.Content))
+                    return BadRequest("Nội dung bình luận không được để trống");
+                Comment c = CComment.chuyendoi(x);
+                db.Comments.Add(c);
+                db.SaveChanges();
+
+                return Ok(new { Message = "Đã gửi bình luận", NewId = c.CommentId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpDelete("xoa/{id}")]
+        public IActionResult xoaBinhLuan(int id)
+        {
+            try
+            {
+                var comment = db.Comments.Find(id);
+                if (comment == null) return BadRequest("Bình luận không tồn tại");
+
+                db.Comments.Remove(comment);
+                db.SaveChanges();
+                return Ok(new { Message = "Đã xóa bình luận" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPut("sua")]
+        public IActionResult suaBinhLuan(CComment x)
+        {
+            try
+            {
+                var comment = db.Comments.Find(x.CommentId);
+                if (comment == null) return BadRequest("Không tìm thấy bình luận");
+                comment.Content = x.Content;
+                db.SaveChanges();
+                return Ok(new { Message = "Đã chỉnh sửa nội dung" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+    }
+}

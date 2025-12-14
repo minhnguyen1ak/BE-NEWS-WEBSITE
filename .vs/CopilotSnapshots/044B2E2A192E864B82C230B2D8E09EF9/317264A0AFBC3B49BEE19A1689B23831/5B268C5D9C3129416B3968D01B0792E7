@@ -1,0 +1,56 @@
+﻿import React from "react";
+import { Navigate } from "react-router-dom";
+
+/**
+ * RoleGuard - Component bảo vệ routes dựa trên role
+ * @param {React.ReactNode} children - Component cần bảo vệ
+ * @param {string[]} allowedRoles - Danh sách role được phép
+ * @param {React.ReactNode} fallback - Component hiển thị khi không có quyền
+ */
+export default function RoleGuard({
+  children,
+  allowedRoles = [],
+  fallback = null,
+}) {
+  const token = localStorage.getItem("token");
+  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+  const userRole = userInfo.role || "";
+
+  // Nếu chưa đăng nhập
+  if (!token) {
+    return (
+      fallback || (
+        <div className="access-denied">
+          <h2>🔐 Yêu Cầu Đăng Nhập</h2>
+          <p>Vui lòng đăng nhập để truy cập tính năng này.</p>
+          <a href="/login" className="btn-login">
+            📝 Đăng Nhập
+          </a>
+        </div>
+      )
+    );
+  }
+
+  // Nếu không có trong danh sách role được phép
+  if (allowedRoles.length > 0 && !allowedRoles.includes(userRole)) {
+    return (
+      fallback || (
+        <div className="access-denied">
+          <h2>🚫 Không Có Quyền Truy Cập</h2>
+          <p>
+            Tài khoản của bạn ({userRole}) không có quyền truy cập chức năng này.
+          </p>
+          <p className="role-info">
+            ✅ Role được phép: <strong>{allowedRoles.join(", ")}</strong>
+          </p>
+          <a href="/" className="btn-home">
+            🏠 Quay Lại Trang Chủ
+          </a>
+        </div>
+      )
+    );
+  }
+
+  // Có quyền - hiển thị component
+  return children;
+}

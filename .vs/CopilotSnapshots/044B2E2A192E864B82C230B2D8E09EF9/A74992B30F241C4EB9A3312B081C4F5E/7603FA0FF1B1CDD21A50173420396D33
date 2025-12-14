@@ -1,0 +1,306 @@
+﻿import React, { useState, useEffect } from "react";
+import axios from "axios";
+import "./CommentManager.css";
+
+const API_URL = "http://localhost:7052";
+
+export default function CommentManager({ articleId }) {
+  const [comments, setComments] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({
+    commentId: 0,
+    content: "",
+  });
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [token, setToken] = useState("");
+  const [userRole, setUserRole] = useState("");
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("token");
+    const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+    setToken(savedToken || "");
+    setUserRole(userInfo.role || "");
+    if (articleId) {
+      fetchComments();
+    }
+  }, [articleId]);
+
+  const fetchComments = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.get(
+        `${API_URL}/api/comment/LayTheoBaiViet/${articleId}`
+      );
+      setComments(response.data);
+    } catch (err) {
+      console.error("Lỗi lấy bình luận:", err);
+      setError("❌ Lỗi lấy danh sách bình luận!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddClick = () => {
+    setFormData({ commentId: 0, content: "" });
+    setEditingId(null);
+    setShowAddForm(true);
+    setError("");
+    setSuccess("");
+  };
+
+  const handleEditClick = (comment) => {
+    setFormData({
+      commentId: comment.commentId,
+      content: comment.noiDung || comment.content || "",
+    });
+    setEditingId(comment.commentId);
+    setShowAddForm(true);
+    setError("");
+    setSuccess("");
+  };
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!token) {
+      setError("❌ Vui lòng đăng nhập trước!");
+      return;
+    }
+
+    if (!formData.content.trim()) {
+      setError("⚠️ Vui lòng nhập nội dung bình luận!");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const payload = {
+        commentId: editingId || 0,
+        content: formData.content,
+        articleId: articleId,
+      };
+
+      if (editingId) {
+        // Sửa bình luận
+        await axios.put(`${API_URL}/api/comment/sua`, payload, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        setSuccess("✅ Cập nhật bình luận thành công!");
+      } else {
+        // Thêm bình luận
+        await axios.post(`${API_URL}/api/comment/them`, payload, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        setSuccess("✅ Thêm bình luận thành công!");
+      }
+
+      setFormData({ commentId: 0, content: "" });
+      setEditingId(null);
+      setShowAddForm(false);
+      fetchComments();
+    } catch (err) {
+      console.error("Lỗi:", err);
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Có lỗi xảy ra!";
+      setError(`❌ ${JSON.stringify(errorMsg)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (commentId) => {
+    if (!window.confirm("⚠️ Bạn có chắc muốn xóa bình luận này?")) {
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      await axios.delete(`${API_URL}/api/comment/xoa/${commentId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setSuccess("✅ Xóa bình luận thành công!");
+      fetchComments();
+    } catch (err) {
+      console.error("Lỗi xóa:", err);
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Lỗi xóa bình luận!";
+      setError(`❌ ${JSON.stringify(errorMsg)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancel = () => {
+    setShowAddForm(false);
+    setEditingId(null);
+    setFormData({ commentId: 0, content: "" });
+    setError("");
+  };
+
+  const canEditOrDelete = (comment) => {
+    return userRole === "Manager"; // Manager có thể sửa/xóa bất cứ bình luận nào
+  };
+
+  return (
+    <div className="comment-manager-container">
+      <div className="comment-header">
+        <h3>💬 Bình Luận ({comments.length})</h3>
+        {token && (
+          <button
+            className="btn-add-comment"
+            onClick={handleAddClick}
+            disabled={loading}
+          >
+            ➕ Thêm Bình Luận
+          </button>
+        )}
+      </div>
+
+      {error && <div className="alert alert-error">{error}</div>}
+      {success && <div className="alert alert-success">{success}</div>}
+
+      {showAddForm && (
+        <div className="modal-overlay">
+          <div className="modal-content comment-modal">
+            <div className="modal-header">
+              <h3>
+                {editingId ? "✏️ Sửa Bình Luận" : "➕ Thêm Bình Luận Mới"}
+              </h3>
+              <button className="close-btn" onClick={handleCancel}>
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="comment-form">
+              <div className="form-group">
+                <label htmlFor="content">Nội Dung Bình Luận *</label>
+                <textarea
+                  id="content"
+                  name="content"
+                  value={formData.content}
+                  onChange={handleFormChange}
+                  placeholder="Nhập bình luận của bạn..."
+                  disabled={loading}
+                  rows="6"
+                  maxLength="1000"
+                />
+                <span className="char-count">
+                  {formData.content.length}/1000
+                </span>
+              </div>
+
+              <div className="form-actions">
+                <button
+                  type="submit"
+                  className="btn-save"
+                  disabled={loading}
+                >
+                  {loading ? "⏳ Đang xử lý..." : "💾 Gửi"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={handleCancel}
+                  disabled={loading}
+                >
+                  ✕ Hủy
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <div className="comments-list">
+        {comments.length === 0 ? (
+          <div className="no-comments">
+            📭 Chưa có bình luận nào. Hãy là người bình luận đầu tiên!
+          </div>
+        ) : (
+          comments.map((comment) => (
+            <div key={comment.commentId} className="comment-item">
+              <div className="comment-header-info">
+                <div className="comment-author">
+                  <h4>{comment.nguoiBinhLuan || "Người dùng ẩn danh"}</h4>
+                  <span className="comment-date">
+                    {new Date(comment.thoiGian).toLocaleDateString("vi-VN", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </div>
+
+                {(canEditOrDelete(comment) || token) && (
+                  <div className="comment-actions">
+                    {canEditOrDelete(comment) && (
+                      <>
+                        <button
+                          className="btn-edit-small"
+                          onClick={() => handleEditClick(comment)}
+                          disabled={loading}
+                          title="Sửa bình luận"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          className="btn-delete-small"
+                          onClick={() => handleDelete(comment.commentId)}
+                          disabled={loading}
+                          title="Xóa bình luận"
+                        >
+                          🗑️
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <p className="comment-content">
+                {comment.noiDung || comment.content}
+              </p>
+            </div>
+          ))
+        )}
+      </div>
+
+      {!token && (
+        <div className="login-prompt">
+          🔐 Vui lòng <strong>đăng nhập</strong> để bình luận
+        </div>
+      )}
+    </div>
+  );
+}

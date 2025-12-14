@@ -1,0 +1,343 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\window\\API_TinTuc\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\controllers\\taikhoancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\controllers\\taikhoancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\cuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\cuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\tintuccontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\tintuccontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\controllers\\binhluancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\controllers\\binhluancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\controllers\\baivietcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\controllers\\baivietcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\controllers\\danhmuccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\controllers\\danhmuccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\controllers\\commentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\controllers\\commentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\controllers\\weatherforecastcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\controllers\\weatherforecastcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\ccomment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\ccomment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\article.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\article.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\comment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\comment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\ccategory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\ccategory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\source.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\source.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\category.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\category.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\carticle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\carticle.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\models\\approvallog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\models\\approvallog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|d:\\window\\api_tintuc\\api_tintuc\\migrations\\20251207133609_pha.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{77EE84D7-A625-442C-88AC-62DB1FECBE84}|API_TinTuc\\API_TinTuc.csproj|solutionrelative:api_tintuc\\migrations\\20251207133609_pha.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 17,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "CUser.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\CUser.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\CUser.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\CUser.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\CUser.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T20:00:11.096Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "WeatherForecastController.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\WeatherForecastController.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Controllers\\WeatherForecastController.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\WeatherForecastController.cs",
+              "RelativeToolTip": "API_TinTuc\\Controllers\\WeatherForecastController.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:50:28.782Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "CommentController.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\CommentController.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Controllers\\CommentController.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\CommentController.cs",
+              "RelativeToolTip": "API_TinTuc\\Controllers\\CommentController.cs",
+              "ViewState": "AgIAAEIAAAAAAAAAAAAYwG0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T18:40:56.757Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Program.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Program.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Program.cs",
+              "RelativeToolTip": "API_TinTuc\\Program.cs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAAAGoAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T14:04:44.389Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "CComment.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\CComment.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\CComment.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\CComment.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\CComment.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAAwBoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:57:15.858Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "CCategory.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\CCategory.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\CCategory.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\CCategory.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\CCategory.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAYwBUAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:50:08.306Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "Category.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\Category.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\Category.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\Category.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\Category.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:41:24.055Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "ApprovalLog.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\ApprovalLog.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\ApprovalLog.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\ApprovalLog.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\ApprovalLog.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAAAxwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:41:19.028Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "20251207133609_pha.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Migrations\\20251207133609_pha.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Migrations\\20251207133609_pha.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Migrations\\20251207133609_pha.cs",
+              "RelativeToolTip": "API_TinTuc\\Migrations\\20251207133609_pha.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:36:09.858Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Comment.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\Comment.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\Comment.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\Comment.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\Comment.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAA5wAoAAAAqAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:31:49.53Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "CArticle.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\CArticle.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\CArticle.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\CArticle.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\CArticle.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAADwvxMAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:25:49.507Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Source.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\Source.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\Source.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\Source.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\Source.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:20:49.51Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Article.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\Article.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\Article.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\Article.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\Article.cs",
+              "ViewState": "AgIAABMAAAAAAAAAAAA7wBwAAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:20:42.599Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "User.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\User.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\User.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\User.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\User.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAAA6wBYAAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:05:35.006Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "DanhMucController.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\DanhMucController.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Controllers\\DanhMucController.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\DanhMucController.cs",
+              "RelativeToolTip": "API_TinTuc\\Controllers\\DanhMucController.cs",
+              "ViewState": "AgIAAC0AAAAAAAAAAAA1wAoAAAA3AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:02:33.094Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "BinhLuanController.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\BinhLuanController.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Controllers\\BinhLuanController.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\BinhLuanController.cs",
+              "RelativeToolTip": "API_TinTuc\\Controllers\\BinhLuanController.cs",
+              "ViewState": "AgIAAFAAAAAAAAAAAAAUwFEAAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:02:18.901Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "BaiVietController.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\BaiVietController.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Controllers\\BaiVietController.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\BaiVietController.cs",
+              "RelativeToolTip": "API_TinTuc\\Controllers\\BaiVietController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:01:02.595Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "TaiKhoanController.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\TaiKhoanController.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Controllers\\TaiKhoanController.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Controllers\\TaiKhoanController.cs",
+              "RelativeToolTip": "API_TinTuc\\Controllers\\TaiKhoanController.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAACwAAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:00:45.48Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "tintucContext.cs",
+              "DocumentMoniker": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\tintucContext.cs",
+              "RelativeDocumentMoniker": "API_TinTuc\\Models\\tintucContext.cs",
+              "ToolTip": "D:\\window\\API_TinTuc\\API_TinTuc\\Models\\tintucContext.cs",
+              "RelativeToolTip": "API_TinTuc\\Models\\tintucContext.cs",
+              "ViewState": "AgIAABgAAAAAAAAAAAAowBgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-07T13:00:09.881Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

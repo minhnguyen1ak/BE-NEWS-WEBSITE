@@ -1,0 +1,259 @@
+﻿using API_TinTuc.Models; 
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
+
+namespace API_TinTuc.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class BaiVietController : ControllerBase
+    {
+        private readonly tintucContext _db;
+
+        public BaiVietController(tintucContext context)
+        {
+            _db = context;
+        }
+
+        [HttpGet("danhsach")]
+        public IActionResult getDSBaiViet()
+        {
+            try
+            {
+                var ds = _db.Articles.Select(t => new
+                {
+                    ArticleId = t.ArticleId,
+                    Title = t.Title,
+                    Summary = t.Summary,
+                    PublicationDate = t.PublicationDate,
+                    AuthorName = t.Author.FullName, 
+                    CategoryName = t.Category.Name, 
+                    Status = t.Status
+                }).ToList();
+
+                return Ok(ds);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("MoiNhat")]
+        public IActionResult getBaiVietMoiNhat()
+        {
+            try
+            {
+                var ds = _db.Articles
+                           .OrderByDescending(t => t.PublicationDate) 
+                           .Take(5) 
+                           .Select(t => new
+                           {
+                               ArticleId = t.ArticleId,
+                               Title = t.Title,
+                               Summary = t.Summary,
+                               content = t.Content, 
+                               Date = t.PublicationDate
+                           }).ToList();
+
+                return Ok(ds);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("them")]
+        [Authorize]
+        public IActionResult themBaiViet(CArticle x)
+        {
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == "Id");
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                if (userIdClaim == null)
+                    return Unauthorized("Không tìm thấy thông tin người dùng.");
+
+                // Chỉ Author và Admin mới có thể thêm bài viết
+                if (roleClaim == null || (roleClaim.Value != "Author" && roleClaim.Value != "Manager"))
+                {
+                    return Unauthorized("❌ Bạn không có quyền thêm bài viết. Chỉ Author có thể thêm bài viết!");
+                }
+
+                int authorId = int.Parse(userIdClaim.Value);
+                
+                // Validate CategoryId exists
+                if (!_db.Categories.Any(c => c.CategoryId == x.CategoryId))
+                    return BadRequest("Danh mục không tồn tại.");
+
+                Article bv = new Article();
+                bv.Title = x.Title;
+                bv.Summary = x.Summary;
+                bv.Content = x.Content;
+                bv.CategoryId = x.CategoryId;
+                bv.SourceId = x.SourceId;
+                bv.AuthorId = authorId;        
+                bv.CreationDate = DateTime.Now;  
+                bv.PublicationDate = DateTime.Now;
+                bv.Status = "ChoDuyet"; // Editor phải duyệt trước khi hiển thị
+                _db.Articles.Add(bv);
+                _db.SaveChanges();
+
+                return Ok(new 
+                { 
+                    Message = "✅ Bài viết đã được gửi và đang chờ quản trị viên duyệt.",
+                    ArticleId = bv.ArticleId
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("DuyetBai/{id}")]
+        [Authorize]
+        public IActionResult DuyetBai(int id)
+        {
+            try
+            {
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                if (roleClaim == null || roleClaim.Value != "Manager")
+                {
+                    return Unauthorized("Bạn không có quyền duyệt bài.");
+                }
+
+                var bv = _db.Articles.Find(id);
+                if (bv == null) return BadRequest("Không tìm thấy bài viết");
+
+                bv.Status = "DaDuyet";
+                bv.PublicationDate = DateTime.Now;
+
+                _db.SaveChanges();
+                return Ok(new { Message = "Duyệt bài thành công!" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPut("sua")]
+        [Authorize]
+        public IActionResult suaBaiViet(CArticle x)
+        {
+            try
+            {
+                var identity = HttpContext.User.Identity as ClaimsIdentity;
+                var userIdClaim = identity?.FindFirst("Id");
+                int currentUserId = int.Parse(userIdClaim.Value);
+                Article bv = _db.Articles.Find(x.ArticleId);
+                if (bv == null) return BadRequest("Không tìm thấy bài viết.");
+                bv.Title = x.Title;
+                bv.Summary = x.Summary;
+                bv.Content = x.Content;
+                bv.CategoryId = x.CategoryId;
+                bv.SourceId = x.SourceId; 
+                bv.ModificationDate = DateTime.Now;
+                bv.Status = "ChoDuyet";
+
+                _db.SaveChanges();
+                return Ok(new { Message = "Cập nhật thành công. Bài viết đã chuyển sang trạng thái Chờ duyệt." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Lỗi: " + ex.Message);
+            }
+        }
+
+        [HttpDelete("xoa/{id}")]
+        [Authorize]
+        public IActionResult xoaBaiViet(int id)
+        {
+            try
+            {
+                Article x = _db.Articles.Find(id);
+                if (x == null) return BadRequest("Không tìm thấy bài viết");
+
+                _db.Articles.Remove(x);
+                _db.SaveChanges();
+                return Ok(new { Message = "Đã xóa bài viết" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("xem bai")]
+        public IActionResult getDSBaiVietChoDocGia()
+        {
+            try
+            {
+                var ds = _db.Articles.Where(t => t.Status == "DaDuyet")
+                    .OrderByDescending(t => t.PublicationDate)
+                    .Select(t => new
+                    {
+                        Id = t.ArticleId,
+                        TieuDe = t.Title,
+                        MoTaNgan = t.Summary,
+                        bai = t.Content, 
+                        NgayDang = t.PublicationDate,
+                        TacGia = t.Author.FullName,
+                        TenDanhMuc = t.Category.Name
+                    }).ToList();
+
+                return Ok(ds);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("TimKiem")]
+        public IActionResult TimKiem(string tuKhoa)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(tuKhoa))
+                {
+                    return BadRequest("Vui lòng nhập từ khóa tìm kiếm.");
+                }
+                var ds = _db.Articles
+                    .Include(x => x.Category) 
+                    .Where(t => t.Status == "DaDuyet" &&
+                               (t.Title.Contains(tuKhoa) || t.Category.Name.Contains(tuKhoa)))
+                    .OrderByDescending(t => t.PublicationDate) 
+                    .Select(t => new
+                    {
+                        ArticleId = t.ArticleId,
+                        Title = t.Title,
+                        Summary = t.Summary,
+                        content = t.Content,
+                        PublicationDate = t.PublicationDate,
+                        CategoryName = t.Category.Name,
+                        AuthorName = t.Author.FullName
+                    })
+                    .ToList();
+
+                if (ds.Count == 0)
+                {
+                    return Ok(new { Message = "Không tìm thấy bài viết nào phù hợp." });
+                }
+
+                return Ok(ds);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest();
+            }
+        }
+    }
+}

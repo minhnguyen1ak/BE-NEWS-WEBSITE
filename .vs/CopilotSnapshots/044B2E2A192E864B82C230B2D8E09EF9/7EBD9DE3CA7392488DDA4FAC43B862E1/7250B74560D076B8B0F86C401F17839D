@@ -1,0 +1,85 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using API_TinTuc.Models; // Namespace chứa Category và tintucContext
+
+namespace API_TinTuc.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class DanhMucController : ControllerBase
+    {
+        private tintucContext db = new tintucContext();
+        [HttpGet]
+        public IActionResult getDSDanhMuc()
+        {
+            try
+            {
+                var ds = db.Categories.Select(t => new
+                {
+                    CategoryId = t.CategoryId,
+                    Name = t.Name,
+                    Description = t.Description
+                }).ToList();
+
+                return Ok(ds);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+        [HttpPost]
+        public IActionResult themDanhMuc(CCategory x)
+        {
+            try
+            {
+                db.Categories.Add(CCategory.chuyendoi(x));
+                db.SaveChanges();
+                return Ok(new { Message = "Thêm danh mục thành công" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+        [HttpDelete("{id}")]
+        public IActionResult xoaDanhMuc(int id)
+        {
+            try
+            {
+                Category x = db.Categories.Find(id);
+                if (x == null) return BadRequest("Không tìm thấy danh mục");
+                if (db.Articles.Any(a => a.CategoryId == id))
+                {
+                    return BadRequest("Danh mục này đang chứa bài viết, không thể xóa!");
+                }
+
+                db.Categories.Remove(x);
+                db.SaveChanges();
+                return Ok(new { Message = "Đã xóa danh mục" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+        [HttpPut]
+        public IActionResult suaDanhMuc(CCategory x)
+        {
+            try
+            {
+                Category dm = db.Categories.Find(x.CategoryId);
+
+                if (dm == null) return BadRequest("Không tìm thấy danh mục để sửa");
+                dm.Name = x.Name;
+                dm.Description = x.Description;
+                db.SaveChanges();
+                return Ok(new { Message = "Cập nhật thành công" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+    }
+}

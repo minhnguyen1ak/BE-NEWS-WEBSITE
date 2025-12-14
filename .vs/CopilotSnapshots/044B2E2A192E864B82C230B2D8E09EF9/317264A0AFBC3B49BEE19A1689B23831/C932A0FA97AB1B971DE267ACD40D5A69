@@ -1,0 +1,137 @@
+﻿import React, { useState, useEffect } from "react";
+import axios from "axios";
+import "./HomePage.css";
+
+const API_URL = "http://localhost:7052";
+
+export default function HomePage() {
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [token, setToken] = useState("");
+  const [userRole, setUserRole] = useState("");
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("token");
+    const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+    setToken(savedToken || "");
+    setUserRole(userInfo.role || "");
+    fetchApprovedArticles();
+  }, []);
+
+  const fetchApprovedArticles = async () => {
+    try {
+      setLoading(true);
+      // Lấy bài viết đã được duyệt (Status = "DaDuyet")
+      const response = await axios.get(
+        `${API_URL}/api/baiviet/xem bai`
+      );
+      setArticles(response.data);
+    } catch (err) {
+      console.error("Lỗi lấy bài viết:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) {
+      fetchApprovedArticles();
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const response = await axios.get(
+        `${API_URL}/api/baiviet/TimKiem?tuKhoa=${searchQuery}`
+      );
+      setArticles(Array.isArray(response.data) ? response.data : []);
+    } catch (err) {
+      console.error("Lỗi tìm kiếm:", err);
+      setArticles([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredArticles = searchQuery.trim()
+    ? articles
+    : articles.filter((a) => a.status === "DaDuyet" || !a.status);
+
+  if (loading) {
+    return (
+      <div className="home-page">
+        <div className="loading">⏳ Đang tải bài viết...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="home-page">
+      <div className="home-header">
+        <div className="header-content">
+          <h1>📰 Trang Tin Tức</h1>
+          <p className="tagline">Cập nhật tin tức mới nhất hàng ngày</p>
+        </div>
+
+        <form onSubmit={handleSearch} className="search-form">
+          <input
+            type="text"
+            placeholder="🔍 Tìm kiếm bài viết..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <button type="submit">Tìm Kiếm</button>
+        </form>
+      </div>
+
+      <div className="home-content">
+        {filteredArticles.length === 0 ? (
+          <div className="no-articles">
+            <h2>📭 Chưa có bài viết nào</h2>
+            <p>Vui lòng quay lại sau để xem tin tức mới!</p>
+          </div>
+        ) : (
+          <div className="articles-container">
+            {filteredArticles.map((article) => (
+              <article key={article.id} className="article-card">
+                <div className="article-header">
+                  <h2>{article.tieuDe || article.title}</h2>
+                  <span className="article-category">
+                    {article.tenDanhMuc || article.categoryName}
+                  </span>
+                </div>
+
+                <p className="article-summary">
+                  {article.moTaNgan || article.summary}
+                </p>
+
+                <div className="article-meta">
+                  <span className="article-author">
+                    ✍️ {article.tacGia || article.authorName}
+                  </span>
+                  <span className="article-date">
+                    📅{" "}
+                    {new Date(article.ngayDang || article.publicationDate).toLocaleDateString(
+                      "vi-VN"
+                    )}
+                  </span>
+                </div>
+
+                <button className="btn-read-more">Đọc Thêm →</button>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="home-footer">
+        <p>© 2024 Trang Tin Tức. Tất Cả Quyền Được Bảo Vệ.</p>
+        {userRole && (
+          <small>Bạn đăng nhập với vai trò: <strong>{userRole}</strong></small>
+        )}
+      </div>
+    </div>
+  );
+}

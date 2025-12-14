@@ -1,0 +1,430 @@
+﻿using API_TinTuc.Models; 
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
+
+namespace API_TinTuc.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class BaiVietController : ControllerBase
+    {
+        private readonly tintucContext _db;
+
+        public BaiVietController(tintucContext context)
+        {
+            _db = context;
+        }
+
+        [HttpGet("danhsach")]
+        [Authorize]
+        public IActionResult getDSBaiViet()
+        {
+            try
+            {
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+                var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == "Id");
+
+                // Chỉ Admin và Editor mới có thể xem danh sách
+                if (roleClaim == null || (roleClaim.Value != "Author" && roleClaim.Value != "Manager"))
+                {
+                    return Unauthorized("❌ Bạn không có quyền xem danh sách bài viết!");
+                }
+
+                int currentUserId = int.Parse(userIdClaim?.Value ?? "0");
+                IQueryable<Article> query = _db.Articles;
+
+                // Nếu là Author (Editor): chỉ xem bài của mình
+                if (roleClaim.Value == "Author")
+                {
+                    query = query.Where(t => t.AuthorId == currentUserId);
+                }
+                // Nếu là Manager (Admin): xem tất cả bài (cả chờ duyệt)
+
+                var ds = query
+                    .OrderByDescending(t => t.CreationDate)
+                    .Select(t => new
+                    {
+                        ArticleId = t.ArticleId,
+                        Title = t.Title,
+                        Summary = t.Summary,
+                        PublicationDate = t.PublicationDate,
+                        CreationDate = t.CreationDate,
+                        AuthorName = t.Author.FullName, 
+                        CategoryName = t.Category.Name, 
+                        Status = t.Status,
+                        AuthorId = t.AuthorId
+                    })
+                    .ToList();
+
+                return Ok(new
+                {
+                    Message = "✅ Lấy danh sách bài viết thành công",
+                    Total = ds.Count,
+                    Articles = ds
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = "❌ Lỗi", Error = ex.Message });
+            }
+        }
+
+        [HttpGet("MoiNhat")]
+        public IActionResult getBaiVietMoiNhat()
+        {
+            try
+            {
+                var ds = _db.Articles
+                           .Where(t => t.Status == "DaDuyet") // Chỉ hiển thị bài đã duyệt
+                           .OrderByDescending(t => t.PublicationDate) 
+                           .Take(5) 
+                           .Select(t => new
+                           {
+                               ArticleId = t.ArticleId,
+                               Title = t.Title,
+                               Summary = t.Summary,
+                               Content = t.Content, 
+                               PublicationDate = t.PublicationDate,
+                               AuthorName = t.Author.FullName,
+                               CategoryName = t.Category.Name,
+                               Status = t.Status
+                           }).ToList();
+
+                return Ok(new
+                {
+                    Message = "✅ Lấy bài viết mới nhất thành công",
+                    Total = ds.Count,
+                    Articles = ds
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = "❌ Lỗi", Error = ex.Message });
+            }
+        }
+
+        [HttpPost("them")]
+        [Authorize]
+        public IActionResult themBaiViet(CArticle x)
+        {
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == "Id");
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                if (userIdClaim == null)
+                    return Unauthorized("Không tìm thấy thông tin người dùng.");
+
+                // Chỉ Author (Editor) và Manager (Admin) mới có thể thêm bài viết
+                if (roleClaim == null || (roleClaim.Value != "Author" && roleClaim.Value != "Manager"))
+                {
+                    return Unauthorized(new 
+                    { 
+                        Message = "❌ Bạn không có quyền thêm bài viết!",
+                        Detail = "Chỉ Editor (Author) và Admin (Manager) mới có thể thêm bài viết.",
+                        YourRole = roleClaim?.Value ?? "Unknown"
+                    });
+                }
+
+                int authorId = int.Parse(userIdClaim.Value);
+                
+                // Validate CategoryId exists
+                if (!_db.Categories.Any(c => c.CategoryId == x.CategoryId))
+                    return BadRequest("❌ Danh mục không tồn tại.");
+
+                // Validate required fields
+                if (string.IsNullOrWhiteSpace(x.Title))
+                    return BadRequest("❌ Tiêu đề bài viết không được để trống.");
+
+                if (string.IsNullOrWhiteSpace(x.Summary))
+                    return BadRequest("❌ Tóm tắt bài viết không được để trống.");
+
+                if (string.IsNullOrWhiteSpace(x.Content))
+                    return BadRequest("❌ Nội dung bài viết không được để trống.");
+
+                Article bv = new Article
+                {
+                    Title = x.Title,
+                    Summary = x.Summary,
+                    Content = x.Content,
+                    CategoryId = x.CategoryId,
+                    SourceId = x.SourceId,
+                    AuthorId = authorId,        
+                    CreationDate = DateTime.Now,  
+                    PublicationDate = DateTime.Now,
+                    Status = "ChoDuyet" // Chờ Admin duyệt trước khi hiển thị
+                };
+
+                _db.Articles.Add(bv);
+                _db.SaveChanges();
+
+                return Ok(new 
+                { 
+                    Message = "✅ Bài viết đã được gửi thành công!",
+                    Detail = "Bài viết của bạn đang chờ Admin duyệt để hiển thị trên trang chủ.",
+                    ArticleId = bv.ArticleId,
+                    Status = "ChoDuyet"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = "❌ Lỗi thêm bài viết", Error = ex.Message });
+            }
+        }
+
+        [HttpPost("DuyetBai/{id}")]
+        [Authorize]
+        public IActionResult DuyetBai(int id)
+        {
+            try
+            {
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                // Chỉ Manager (Admin) mới có thể duyệt bài
+                if (roleClaim == null || roleClaim.Value != "Manager")
+                {
+                    return Unauthorized(new
+                    {
+                        Message = "❌ Bạn không có quyền duyệt bài viết!",
+                        Detail = "Chỉ Admin (Manager) mới có thể duyệt bài viết.",
+                        YourRole = roleClaim?.Value ?? "Unknown"
+                    });
+                }
+
+                var bv = _db.Articles.Find(id);
+                if (bv == null) 
+                    return BadRequest(new { Message = "❌ Bài viết không tồn tại" });
+
+                if (bv.Status == "DaDuyet")
+                    return BadRequest(new { Message = "⚠️ Bài viết này đã được duyệt rồi!" });
+
+                bv.Status = "DaDuyet";
+                bv.PublicationDate = DateTime.Now;
+                _db.SaveChanges();
+
+                return Ok(new 
+                { 
+                    Message = "✅ Duyệt bài thành công!",
+                    Detail = "Bài viết sẽ hiển thị trên trang chủ ngay bây giờ.",
+                    ArticleId = id,
+                    Status = "DaDuyet"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = "❌ Lỗi duyệt bài", Error = ex.Message });
+            }
+        }
+
+        [HttpPut("sua")]
+        [Authorize]
+        public IActionResult suaBaiViet(CArticle x)
+        {
+            try
+            {
+                var identity = HttpContext.User.Identity as ClaimsIdentity;
+                var userIdClaim = identity?.FindFirst("Id");
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                if (userIdClaim == null)
+                    return Unauthorized("Không tìm thấy thông tin người dùng.");
+
+                // Chỉ Author và Manager mới có thể sửa
+                if (roleClaim == null || (roleClaim.Value != "Author" && roleClaim.Value != "Manager"))
+                {
+                    return Unauthorized(new
+                    {
+                        Message = "❌ Bạn không có quyền sửa bài viết!",
+                        YourRole = roleClaim?.Value ?? "Unknown"
+                    });
+                }
+
+                int currentUserId = int.Parse(userIdClaim.Value);
+                
+                Article bv = _db.Articles.Find(x.ArticleId);
+                if (bv == null) 
+                    return BadRequest("❌ Bài viết không tồn tại.");
+
+                // Chỉ tác giả hoặc Admin mới có thể sửa
+                if (bv.AuthorId != currentUserId && roleClaim.Value != "Manager")
+                {
+                    return Unauthorized("❌ Bạn chỉ có thể sửa bài viết của chính mình!");
+                }
+
+                // Validate required fields
+                if (string.IsNullOrWhiteSpace(x.Title))
+                    return BadRequest("❌ Tiêu đề bài viết không được để trống.");
+
+                if (string.IsNullOrWhiteSpace(x.Summary))
+                    return BadRequest("❌ Tóm tắt bài viết không được để trống.");
+
+                if (string.IsNullOrWhiteSpace(x.Content))
+                    return BadRequest("❌ Nội dung bài viết không được để trống.");
+
+                // Validate CategoryId exists
+                if (!_db.Categories.Any(c => c.CategoryId == x.CategoryId))
+                    return BadRequest("❌ Danh mục không tồn tại.");
+
+                bv.Title = x.Title;
+                bv.Summary = x.Summary;
+                bv.Content = x.Content;
+                bv.CategoryId = x.CategoryId;
+                bv.SourceId = x.SourceId; 
+                bv.ModificationDate = DateTime.Now;
+                bv.Status = "ChoDuyet"; // Quay lại trạng thái chờ duyệt
+
+                _db.SaveChanges();
+                return Ok(new 
+                { 
+                    Message = "✅ Cập nhật bài viết thành công!",
+                    Detail = "Bài viết của bạn đang chờ Admin duyệt lại.",
+                    ArticleId = bv.ArticleId,
+                    Status = "ChoDuyet"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = "❌ Lỗi cập nhật bài viết", Error = ex.Message });
+            }
+        }
+
+        [HttpDelete("xoa/{id}")]
+        [Authorize]
+        public IActionResult xoaBaiViet(int id)
+        {
+            try
+            {
+                var identity = HttpContext.User.Identity as ClaimsIdentity;
+                var userIdClaim = identity?.FindFirst("Id");
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                if (userIdClaim == null)
+                    return Unauthorized("Không tìm thấy thông tin người dùng.");
+
+                // Chỉ Author và Manager mới có thể xóa
+                if (roleClaim == null || (roleClaim.Value != "Author" && roleClaim.Value != "Manager"))
+                {
+                    return Unauthorized(new
+                    {
+                        Message = "❌ Bạn không có quyền xóa bài viết!",
+                        YourRole = roleClaim?.Value ?? "Unknown"
+                    });
+                }
+
+                int currentUserId = int.Parse(userIdClaim.Value);
+                
+                Article bv = _db.Articles.Find(id);
+                if (bv == null) 
+                    return BadRequest("❌ Bài viết không tồn tại");
+
+                // Chỉ tác giả hoặc Admin mới có thể xóa
+                if (bv.AuthorId != currentUserId && roleClaim.Value != "Manager")
+                {
+                    return Unauthorized("❌ Bạn chỉ có thể xóa bài viết của chính mình!");
+                }
+
+                _db.Articles.Remove(bv);
+                _db.SaveChanges();
+                
+                return Ok(new 
+                { 
+                    Message = "✅ Xóa bài viết thành công!",
+                    ArticleId = id
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = "❌ Lỗi xóa bài viết", Error = ex.Message });
+            }
+        }
+
+        [HttpGet("xem bai")]
+        public IActionResult getDSBaiVietChoDocGia()
+        {
+            try
+            {
+                var ds = _db.Articles
+                    .Where(t => t.Status == "DaDuyet") // Chỉ hiển thị bài đã duyệt
+                    .OrderByDescending(t => t.PublicationDate)
+                    .Select(t => new
+                    {
+                        Id = t.ArticleId,
+                        TieuDe = t.Title,
+                        MoTaNgan = t.Summary,
+                        Bai = t.Content, 
+                        NgayDang = t.PublicationDate,
+                        TacGia = t.Author.FullName,
+                        TenDanhMuc = t.Category.Name,
+                        Status = t.Status
+                    }).ToList();
+
+                return Ok(new
+                {
+                    Message = "✅ Lấy danh sách bài viết thành công",
+                    Total = ds.Count,
+                    Articles = ds
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = "❌ Lỗi", Error = ex.Message });
+            }
+        }
+
+        [HttpGet("TimKiem")]
+        public IActionResult TimKiem(string tuKhoa)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(tuKhoa))
+                {
+                    return BadRequest(new { Message = "❌ Vui lòng nhập từ khóa tìm kiếm." });
+                }
+
+                var ds = _db.Articles
+                    .Where(t => t.Status == "DaDuyet" && // Chỉ tìm bài đã duyệt
+                               (t.Title.Contains(tuKhoa) || 
+                                t.Summary.Contains(tuKhoa) ||
+                                t.Category.Name.Contains(tuKhoa)))
+                    .OrderByDescending(t => t.PublicationDate) 
+                    .Select(t => new
+                    {
+                        ArticleId = t.ArticleId,
+                        Title = t.Title,
+                        Summary = t.Summary,
+                        Content = t.Content,
+                        PublicationDate = t.PublicationDate,
+                        CategoryName = t.Category.Name,
+                        AuthorName = t.Author.FullName,
+                        Status = t.Status
+                    })
+                    .ToList();
+
+                if (ds.Count == 0)
+                {
+                    return Ok(new 
+                    { 
+                        Message = "⚠️ Không tìm thấy bài viết nào phù hợp.",
+                        Total = 0,
+                        Articles = new List<object>()
+                    });
+                }
+
+                return Ok(new
+                {
+                    Message = "✅ Tìm kiếm thành công",
+                    Total = ds.Count,
+                    SearchKeyword = tuKhoa,
+                    Articles = ds
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = "❌ Lỗi tìm kiếm", Error = ex.Message });
+            }
+        }
+    }
+}
